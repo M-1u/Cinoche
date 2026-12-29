@@ -17,6 +17,7 @@ cliquer() {
   xdotool mousemove $pos; sleep 0.5; xdotool click 1; sleep 3
 }
 openbox &
+pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink >/dev/null # la machine n'a pas de carte son
 sleep 1
 
 echo "== Stremio deja ouvert sans Cinoche"
@@ -44,7 +45,7 @@ mkdir -p "$telechargements"
 xdotool mousemove 42 864 click 1; sleep 3
 capture menu
 cliquer '^Sauvegarde'
-cliquer '^Enregistrer'
+xdotool mousemove 678 531; sleep 0.5; xdotool click 1 # texte clair sur orange : illisible pour tesseract
 sleep 3
 capture sauvegarde
 fichier=$(find "$HOME" -name 'Cinoche sauvegarde*.json' 2>/dev/null | head -n 1)
@@ -65,12 +66,22 @@ flatpak run --filesystem="$HOME/.local/share/cinoche:ro" --command=node "$app" "
 attendre 20
 adresse=$(node -e 'console.log(encodeURIComponent(require("zlib").deflateSync(JSON.stringify({ url: "http://127.0.0.1:8099/essai.mp4", name: "Essai" })).toString("base64")))')
 flatpak run "$app" --url="$url/#/player/$adresse" >> captures/lecture.log 2>&1 &
-sleep 25
+sleep 15
 capture video
+sleep 5
+capture video-suite
 xdotool mousemove 800 450 click --delay 100 1; sleep 1; xdotool click 1; sleep 1; xdotool key p; sleep 3
 capture lecteur
 verifier "le panneau du lecteur montre la video" "$(grep -qE 'H264|1280' captures/lecteur.txt && echo oui || echo non)" oui
-tail -n 30 captures/lecture.log
+grep -vE 'force-media-title|^ +at ' captures/lecture.log | tail -n 30
+flatpak kill "$app"; sleep 4
+echo "== La meme video dans le Stremio d'origine, pour comparer"
+flatpak run "$app" --url="http://127.0.0.1:11470/proxy/d=https%3A%2F%2Fweb.stremio.com/#/player/$adresse" > captures/origine.log 2>&1 &
+sleep 20
+capture video-origine
+if grep -qi 'failed to load' captures/video-origine.txt; then origine=echec; else origine=lit; fi
+if grep -qi 'failed to load' captures/video.txt captures/video-suite.txt; then ici=echec; else ici=lit; fi
+verifier "Cinoche lit la video comme le Stremio d'origine" "$ici" "$origine"
 echo "== Images"
 for i in captures/*.png; do echo "IMAGE $(basename "$i" .png) $(convert "$i" -resize 1000x -quality 55 jpg:- | base64 -w 0)"; done
 echo "== Journal"; tail -n 60 captures/cinoche.log
