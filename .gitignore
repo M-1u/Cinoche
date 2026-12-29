@@ -1,0 +1,7 @@
+# Sauvegardes et exports personnels : jamais dans le depot
+*.json
+*.csv
+*.zip
+*.log
+Thumbs.db
+desktop.ini
