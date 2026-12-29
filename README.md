@@ -39,7 +39,7 @@ Pour mettre à jour, recommence avec la nouvelle version. Pour retirer Cinoche, 
 
 ## Installer sur Linux
 
-> Version d'essai : pas encore testée sur un vrai PC Linux. Tes retours sont les bienvenus.
+> Version d'essai : installation, lancement et affichage vérifiés sur Ubuntu 24.04. La lecture d'une vidéo reste à vérifier sur un vrai PC. Tes retours sont les bienvenus.
 
 Il faut le Stremio officiel de Flathub, version 1.3 ou plus récente :
 
