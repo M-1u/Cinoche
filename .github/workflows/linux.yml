@@ -1,0 +1,45 @@
+# Installe Cinoche sur une machine Linux de GitHub, avec le Stremio officiel, et regarde s'il s'affiche.
+name: Linux
+on:
+  workflow_dispatch:
+  push:
+    paths: ['*.sh', '*.js', 'modules/**', '.github/workflows/linux.yml']
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifications rapides
+        run: |
+          sh -n cinoche.sh && sh -n installer.sh
+          shellcheck cinoche.sh installer.sh
+          node tests/analyse.test.js
+          node tests/letterboxd.test.js
+      - name: Installer Stremio
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq flatpak xvfb openbox xdotool imagemagick tesseract-ocr desktop-file-utils dbus-x11 x11-utils
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub com.stremio.Stremio
+          flatpak info --user com.stremio.Stremio
+      - name: Installer Cinoche
+        run: |
+          sh installer.sh
+          desktop-file-validate ~/.local/share/applications/cinoche.desktop
+          ls -R ~/.local/share/cinoche
+      - name: Lancer Cinoche
+        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1600x900x24" bash tests/linux.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: captures
+      - name: Desinstaller
+        run: |
+          sh installer.sh --desinstaller
+          test ! -e ~/.local/share/cinoche
+          test ! -e ~/.local/share/applications/cinoche.desktop
