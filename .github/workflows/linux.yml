@@ -22,7 +22,7 @@ jobs:
       - name: Installer Stremio
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq flatpak xvfb openbox xdotool imagemagick tesseract-ocr desktop-file-utils dbus-x11 x11-utils xdg-user-dirs ffmpeg
+          sudo apt-get install -yq flatpak xvfb openbox xdotool imagemagick tesseract-ocr desktop-file-utils dbus-x11 x11-utils xdg-user-dirs ffmpeg pulseaudio
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive flathub com.stremio.Stremio
