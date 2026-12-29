@@ -137,6 +137,7 @@
   }
   window.Plus.dossiers = {
     liste: async () => { await charger(); return dossiers().map((d) => ({ id: d.id, nom: d.nom, films: presents(d) })); },
+    relire: async () => { await charger(); rendre(); completer(); },
     // Range des titres dans le dossier de ce nom, créé au besoin. Ce qui est déjà rangé ailleurs ne bouge pas.
     async ajouter(nom, ids) {
       await charger();
@@ -177,6 +178,7 @@
     s.innerHTML = { dossier: '<svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6c.7 0 1.3.3 1.8.8L12.6 6.500h5.900A2.500 2.500 0 0 1 21 9v8.500a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 17.500z"/></svg>',
       plus: '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
       retour: '<svg viewBox="0 0 24 24"><path d="M14.700 5.300 8 12l6.700 6.700 1.400-1.400L10.800 12l5.300-5.300z"/></svg>',
+      corbeille: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-.9 11a2 2 0 0 1-2 1.800H8.900a2 2 0 0 1-2-1.800z"/></svg>',
       choix: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.300 14.300-4-4 1.400-1.400 2.600 2.600 5.500-5.500 1.400 1.400z"/></svg>' }[nom];
     return s;
   };
@@ -215,9 +217,10 @@
     document.documentElement.toggleAttribute('data-plus-selection', !!(p && selection));
     if (!p || !p.barre || compte === null) { suivre(null); quai(); return; }
     const d = ouvert && dossier(ouvert);
-    bloc('plus-outils', selection ? 'choix' : 'normal', p.barre, null, () => el('div', {},
+    bloc('plus-outils', selection ? 'choix' : d ? 'dossier' : 'normal', p.barre, null, () => el('div', {},
       bouton('choix', selection ? 'Terminer' : 'Sélectionner', () => { selection = selection ? null : new Set(); ancre = null; rendre(); }, selection ? 'principal' : ''),
-      bouton('plus', 'Nouveau dossier', () => creer())));
+      bouton('plus', 'Nouveau dossier', () => creer()),
+      !selection && !d && bouton('corbeille', 'Tout retirer', () => window.Plus.ouvrirVider())));
 
     const fil = p.page.querySelector(':scope > .plus-fil');
     if (!d) { if (fil) fil.remove(); } else {

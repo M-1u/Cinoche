@@ -33,7 +33,8 @@
         el('span', { className: 'plus-nom', textContent: 'Mes films' }),
         el('div', { className: 'plus-puces' },
           el('button', { type: 'button', className: 'plus-bouton', textContent: 'Mon année en films', onclick: () => { ouvrir(false); window.Plus.ouvrirAnnee(); } }),
-          el('button', { type: 'button', className: 'plus-bouton', textContent: 'Sauvegarde', onclick: () => { ouvrir(false); window.Plus.ouvrirSauvegarde(); } }))),
+          el('button', { type: 'button', className: 'plus-bouton', textContent: 'Sauvegarde', onclick: () => { ouvrir(false); window.Plus.ouvrirSauvegarde(); } }),
+          el('button', { type: 'button', className: 'plus-bouton', textContent: 'Vider la bibliothèque', onclick: () => { ouvrir(false); window.Plus.ouvrirVider(); } }))),
       el('p', { className: 'plus-aide', textContent: 'Pendant une vidéo : P ouvre Lecteur+, Z zoome, B crée une boucle, J et K décalent le son, O assombrit.' }),
       el('p', { className: 'plus-aide', textContent: "Cinoche n'est pas un nouveau lecteur : l'application, la lecture, le compte et les add-ons viennent de Stremio. Cinoche y ajoute son style et ses fonctions. Projet non officiel, sans lien avec l'équipe de Stremio." }));
     if (libelle) { const b = [...panneau.querySelectorAll('button')].find((x) => x.textContent === libelle); if (b) b.focus(); }

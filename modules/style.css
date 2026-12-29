@@ -440,3 +440,8 @@ body:has(> .plus-quai) [class*="library-content-"] > [class*="meta-items-contain
 
 /* Notre logo dans la barre du haut */
 [class*="horizontal-nav-bar-container-"] [class*="logo-container-"] > [class*="logo-"] { content: url(ticket.svg); }
+
+/* Vider la bibliothèque */
+.plus-import .danger { background: #c8372d; color: #fff; font-weight: 600; }
+.plus-import .danger:hover { background: #d94a3f; }
+.plus-import .danger:disabled { opacity: 0.45; cursor: default; }
