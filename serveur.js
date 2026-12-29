@@ -13,6 +13,7 @@ const ORIGINE = `http://${HOTE}`;
 const AMONT = 'https://web.stremio.com';
 const PORTS_LECTURE = new Set(['11470', '11471', '11472', '11473', '11474']);
 const MODULES = path.join(__dirname, 'modules');
+const LINUX = process.platform === 'linux';
 const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 
 // Redirige les appels de l'interface vers le serveur de lecture (127.0.0.1:1147x)
@@ -85,6 +86,32 @@ async function interfaceOfficielle(req, res, url) {
   envoyer(res, f.code, f.type, req.method === 'HEAD' ? undefined : f.corps);
 }
 
+// Linux : la fenêtre de Stremio n'enregistre pas les téléchargements, on écrit donc la sauvegarde ici.
+async function lireCorps(req) {
+  const morceaux = [];
+  let taille = 0;
+  for await (const m of req) { taille += m.length; if (taille > 20e6) throw new Error('sauvegarde trop grosse'); morceaux.push(m); }
+  return Buffer.concat(morceaux).toString('utf8');
+}
+function ecrireSauvegarde(texte) {
+  if (JSON.parse(texte).application !== 'cinoche') throw new Error('pas une sauvegarde');
+  const maison = require('os').homedir();
+  let dossier = path.join(maison, 'Downloads');
+  try { // le nom du dossier dépend de la langue : Téléchargements, Descargas…
+    const lu = fs.readFileSync(path.join(process.env.XDG_CONFIG_HOME || path.join(maison, '.config'), 'user-dirs.dirs'), 'utf8');
+    const m = /^XDG_DOWNLOAD_DIR="(.+)"$/m.exec(lu);
+    if (m) dossier = m[1].replace(/^\$HOME/, maison);
+  } catch { /* pas de réglage : Downloads */ }
+  // Jamais créé ici : dans le Flatpak, un dossier absent serait temporaire et le fichier serait perdu.
+  if (!fs.existsSync(dossier)) throw new Error(`dossier introuvable : ${dossier}`);
+  const d = new Date(), deux = (n) => String(n).padStart(2, '0');
+  const nom = `Cinoche sauvegarde ${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+  for (let n = 1; ; n++) {
+    const fichier = path.join(dossier, `${nom}${n > 1 ? ` (${n})` : ''}.json`);
+    try { fs.writeFileSync(fichier, texte, { flag: 'wx' }); return fichier; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+  }
+}
+
 const serveur = http.createServer(async (req, res) => {
   try {
     if (req.headers.host !== HOTE) return envoyer(res, 403, 'text/plain', 'Refusé');
@@ -99,6 +126,10 @@ const serveur = http.createServer(async (req, res) => {
     if (f && req.method === 'POST') {
       if (req.headers.origin !== ORIGINE || !memeOrigine(req)) return envoyer(res, 403, 'text/plain', 'Refusé');
       return envoyer(res, 200, 'text/plain', await ordreFenetre(f[1]));
+    }
+    if (LINUX && p === '/__plus/sauvegarde' && req.method === 'POST') {
+      if (req.headers.origin !== ORIGINE || !memeOrigine(req)) return envoyer(res, 403, 'text/plain', 'Refusé');
+      return envoyer(res, 200, 'text/plain; charset=utf-8', ecrireSauvegarde(await lireCorps(req)));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return envoyer(res, 405, 'text/plain', 'Refusé');
     if (p === '/__plus/ping') return envoyer(res, 200, 'text/plain', 'cinoche');
@@ -122,8 +153,6 @@ const serveur = http.createServer(async (req, res) => {
     else envoyer(res, 502, 'text/plain; charset=utf-8', 'Cinoche : interface officielle injoignable. Vérifie ta connexion.');
   }
 });
-
-const LINUX = process.platform === 'linux';
 
 // Stremio ne sait que se fermer depuis sa page : réduire et agrandir passent par un petit assistant Windows,
 // lancé avec Stremio. Il donne aussi à la fenêtre son icône et son nom.
