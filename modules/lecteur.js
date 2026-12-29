@@ -1,14 +1,15 @@
-// Panneau et raccourcis supplémentaires du lecteur (moteur mpv de l'application Windows).
+// Panneau et raccourcis supplémentaires du lecteur (moteur mpv de l'application Stremio).
 (function () {
   'use strict';
-  const { reglages, el, chercher, surveiller, message } = window.Plus;
+  const { LINUX, reglages, el, chercher, surveiller, message } = window.Plus;
   const pont = window.chrome && window.chrome.webview;
   const etat = {}; // dernières valeurs annoncées par mpv
   let boucle = [null, null];
   let sommeil = null; // { fin: timestamp } ou { finVideo: true }
   let zoom = 0, sombre = 0, panneau = null, enLecture = false, dernierSaut = 0;
 
-  const mpv = (prop, valeur) => pont && pont.postMessage(JSON.stringify({ id: 1, args: ['mpv-set-prop', [prop, valeur]] }));
+  const mpv = (prop, valeur) => pont && pont.postMessage(JSON.stringify({ id: 1, type: 6, args: ['mpv-set-prop', [prop, valeur]] }));
+  const commande = (...args) => pont && pont.postMessage(JSON.stringify({ id: 1, type: 6, args: ['mpv-command', args] })); // sur Linux, mpv-set-prop n'accepte pas le décalage du son
   const hms = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), d = (n) => String(n).padStart(2, '0'); return `${h ? h + ':' : ''}${h ? d(Math.floor(s / 60) % 60) : Math.floor(s / 60)}:${d(s % 60)}`; };
   const dans = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -18,7 +19,9 @@
       try { if (typeof m === 'string') m = JSON.parse(m); } catch { return; }
       const [nom, donnee] = (m && m.args) || [];
       if (nom !== 'mpv-prop-change' || !donnee) return;
-      etat[donnee.name] = donnee.data;
+      let v = donnee.data;
+      if (typeof v === 'string' && /^[[{]/.test(v)) { try { v = JSON.parse(v); } catch { /* vrai texte */ } } // Linux envoie les listes en texte
+      etat[donnee.name] = v;
       if (donnee.name === 'time-pos') surTemps(donnee.data);
       else if (panneau && ['speed', 'audio-delay', 'video-params', 'track-list'].includes(donnee.name)) dessiner();
     });
@@ -39,7 +42,7 @@
   const actions = {
     vitesse(v) { mpv('speed', v); etat.speed = v; message(`Vitesse ×${String(v).replace('.', ',')}`); },
     zoom(v) { zoom = v; mpv('panscan', v); message(v ? `Zoom ${Math.round(v * 100)} %` : 'Image entière'); },
-    son(d) { const v = d === null ? 0 : Math.round(((etat['audio-delay'] || 0) + d) * 100) / 100; etat['audio-delay'] = v; mpv('audio-delay', v); message(`Décalage du son : ${Math.round(v * 1000)} ms`); },
+    son(d) { const v = d === null ? 0 : Math.round(((etat['audio-delay'] || 0) + d) * 100) / 100; etat['audio-delay'] = v; if (LINUX) commande('set', 'audio-delay', String(v)); else mpv('audio-delay', v); message(`Décalage du son : ${Math.round(v * 1000)} ms`); },
     boucler() {
       const t = etat['time-pos'];
       if (typeof t !== 'number') return message('Lance la vidéo pour créer une boucle');

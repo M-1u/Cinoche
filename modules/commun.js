@@ -147,5 +147,6 @@
     return { boite, montrer: (...contenu) => corps.replaceChildren(...contenu.flat().filter(Boolean)) };
   }
 
-  window.Plus = { ancienNom, fenetre, bibliotheque, stremio, DESIGN, reglages, regler, surChangement: (f) => ecouteurs.push(f), el, aClasse, chercher, surveiller, message };
+  const LINUX = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  window.Plus = { LINUX, ancienNom, fenetre, bibliotheque, stremio, DESIGN, reglages, regler, surChangement: (f) => ecouteurs.push(f), el, aClasse, chercher, surveiller, message };
 })();

@@ -1,7 +1,7 @@
 // Onglet « Design » du menu de gauche : chaque réglage se voit tout de suite sur la page à côté.
 (function () {
   'use strict';
-  const { stremio, message, DESIGN, reglages, regler, el, chercher, surveiller, surChangement } = window.Plus;
+  const { LINUX, stremio, message, DESIGN, reglages, regler, el, chercher, surveiller, surChangement } = window.Plus;
   const OUI_NON = [[true, 'Oui'], [false, 'Non']];
   // [couleur du fond, couleur d'accent] : pour les pastilles seulement, les vraies valeurs sont dans style.css.
   const THEMES = [['velours', 'Velours', '#421529', '#ffc24b'], ['encre', 'Encre', '#262852', '#ff9fb0'], ['ocean', 'Océan', '#0d2430', '#3fa7c9'],
@@ -16,7 +16,7 @@
       { type: 'couleur', cle: 'couleurAccent', nom: 'Accent', si: () => reglages.theme === 'perso', aide: 'Le fond est assombri si besoin, pour que le texte reste lisible.' }]],
     ['Écriture', [
       { cle: 'titres', nom: 'Titres', valeurs: [['moderne', 'Moderne'], ['douce', 'Douce'], ['livre', 'Livre'], ['stremio', 'Stremio']], police: true },
-      { cle: 'textes', nom: 'Textes', valeurs: [['stremio', 'Stremio'], ['windows', 'Windows'], ['livre', 'Livre']], police: true }]],
+      { cle: 'textes', nom: 'Textes', valeurs: [['stremio', 'Stremio'], ['windows', LINUX ? 'Système' : 'Windows'], ['livre', 'Livre']], police: true }]],
     ['Accueil', [
       { nom: 'Spotlight', valeurs: OUI_NON, lire: () => !!spot().enabled, ecrire: (v) => reglerSpot({ enabled: v }) },
       { type: 'lien', nom: 'Choisir mes catalogues', vers: '#/settings', aide: 'Dans les Paramètres de Stremio : Interface, puis « Spotlight ».', si: () => !!spot().enabled },
@@ -35,7 +35,7 @@
     ['Fenêtre', [
       { nom: 'Zoom', valeurs: [75, 100, 125, 150, 175].map((v) => [v, `${v} %`]), lire: () => (stremio.actuels || {}).interfaceScale, ecrire: (v) => stremio.regler(() => ({ interfaceScale: v })) },
       { cle: 'libelles', nom: 'Noms dans le menu de gauche', valeurs: OUI_NON },
-      { cle: 'ronds', nom: 'Boutons rouge, orange et vert', valeurs: OUI_NON },
+      { cle: 'ronds', nom: 'Boutons rouge, orange et vert', valeurs: OUI_NON, si: () => !LINUX },
       { cle: 'saison', nom: 'Décorations de saison', valeurs: OUI_NON }]],
   ];
   let volet = null, majs = [], avant = null;

@@ -3,8 +3,8 @@
   'use strict';
   const { el, message } = window.Plus;
   const coque = window.chrome && window.chrome.webview;
-  if (!coque) return; // dans un simple navigateur, il n'y a pas de fenêtre à piloter
-  const dire = (...args) => coque.postMessage(JSON.stringify({ id: 1, args }));
+  if (!coque || window.Plus.LINUX) return; // simple navigateur : pas de fenêtre à piloter. Linux : la fenêtre a déjà sa barre et ses boutons
+  const dire = (...args) => coque.postMessage(JSON.stringify({ id: 1, type: 6, args }));
   const demander = (ordre) => fetch(`/__plus/fenetre/${ordre}`, { method: 'POST' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
 
   async function piloter(ordre) {
@@ -57,14 +57,8 @@
     demander('pret').catch(() => {});
   }, { passive: true });
 
-  // Pendant une vidéo, les boutons disparaissent quand la souris ne bouge plus.
-  let minuterie;
-  function montrer() {
-    barre.classList.remove('cache');
-    clearTimeout(minuterie);
-    if (location.hash.startsWith('#/player')) minuterie = setTimeout(() => barre.classList.add('cache'), 2500);
-  }
-  window.addEventListener('mousemove', montrer, { passive: true });
-  window.addEventListener('hashchange', montrer);
-  montrer();
+  // Pas de boutons sur le lecteur : rien ne doit gêner la vidéo.
+  const placer = () => { barre.hidden = location.hash.startsWith('#/player'); };
+  window.addEventListener('hashchange', placer);
+  placer();
 })();
