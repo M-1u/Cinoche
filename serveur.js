@@ -123,11 +123,13 @@ const serveur = http.createServer(async (req, res) => {
   }
 });
 
+const LINUX = process.platform === 'linux';
+
 // Stremio ne sait que se fermer depuis sa page : réduire et agrandir passent par un petit assistant Windows,
 // lancé avec Stremio. Il donne aussi à la fenêtre son icône et son nom.
 let numeroStremio = 0, assistant = null, attentes = [];
 function ordreFenetre(ordre) {
-  if (!numeroStremio) return Promise.resolve('absente');
+  if (LINUX || !numeroStremio) return Promise.resolve('absente');
   if (!assistant) {
     const a = assistant = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
       path.join(__dirname, 'fenetre.ps1'), '-Numero', String(numeroStremio)], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
@@ -143,7 +145,7 @@ function ordreFenetre(ordre) {
 function lancerStremio() {
   const exe = process.argv[2];
   if (!exe) return console.log(`Cinoche prêt : ${ORIGINE}/`);
-  const stremio = spawn(exe, [`--webui-url=${ORIGINE}/`, '--no-splash'], { stdio: 'ignore' });
+  const stremio = spawn(exe, LINUX ? [`--url=${ORIGINE}/`] : [`--webui-url=${ORIGINE}/`, '--no-splash'], { stdio: 'ignore' });
   numeroStremio = stremio.pid || 0;
   if (numeroStremio) ordreFenetre('identite'); // icône et nom dans la barre des tâches
   stremio.on('error', (e) => { console.error(e.message); process.exit(1); });
@@ -157,4 +159,8 @@ serveur.on('error', async (e) => {
   console.error(`Le port ${PORT} est déjà utilisé par un autre programme.`);
   process.exit(2);
 });
-serveur.listen(PORT, '127.0.0.1', lancerStremio);
+serveur.listen(PORT, '127.0.0.1', () => {
+  // Linux : Stremio est ouvert mais pas par nous, il garderait son interface d'origine. cinoche.sh l'explique.
+  if (process.env.CINOCHE_DEJA_OUVERT) process.exit(3);
+  lancerStremio();
+});

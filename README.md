@@ -2,13 +2,13 @@
 <h1 align="center">Cinoche</h1>
 <p align="center">Stremio, avec un nouveau style et des fonctions en plus.<br><b>Basé sur Stremio. Projet non officiel.</b></p>
 
-**Cinoche n'est pas un nouveau lecteur : c'est Stremio qui tourne derrière.** Il ajoute des fonctions et un style à [Stremio 5 pour Windows](https://www.stremio.com/downloads), qui doit être installé. Ton Stremio d'origine n'est pas modifié : les deux raccourcis restent utilisables.
+**Cinoche n'est pas un nouveau lecteur : c'est Stremio qui tourne derrière.** Il ajoute des fonctions et un style à Stremio, [pour Windows](https://www.stremio.com/downloads) ou [pour Linux](https://flathub.org/apps/com.stremio.Stremio), qui doit être installé. Ton Stremio d'origine n'est pas modifié : les deux raccourcis restent utilisables.
 
 | Ce qui vient de Stremio | Ce que Cinoche ajoute |
 |---|---|
-| L'application Windows, l'interface de base, le lecteur vidéo, le compte, la bibliothèque et les add-ons | Les fichiers de ce dépôt : filtres, dossiers, catalogues, import Letterboxd, design |
+| L'application, l'interface de base, le lecteur vidéo, le compte, la bibliothèque et les add-ons | Les fichiers de ce dépôt : filtres, dossiers, catalogues, import Letterboxd, design |
 
-Ce dépôt ne contient pas le code de Stremio, qui est publié par son équipe : [interface web](https://github.com/Stremio/stremio-web), [application Windows](https://github.com/Stremio/stremio-shell-ng), [moteur](https://github.com/Stremio/stremio-core).
+Ce dépôt ne contient pas le code de Stremio, qui est publié par son équipe : [interface web](https://github.com/Stremio/stremio-web), applications [Windows](https://github.com/Stremio/stremio-shell-ng) et [Linux](https://github.com/Stremio/stremio-linux-shell), [moteur](https://github.com/Stremio/stremio-core).
 
 > Cinoche n'a aucun lien avec l'équipe de Stremio, qui ne le soutient pas et ne l'a pas validé. « Stremio » est la marque de ses propriétaires. En cas de problème avec Cinoche, écris ici et pas à Stremio. Cinoche ne fournit aucun film, aucun flux et aucun add-on tiers.
 
@@ -28,7 +28,7 @@ Ce dépôt ne contient pas le code de Stremio, qui est publié par son équipe :
 
 ![On regarde quoi ce soir ?](images/ce-soir.jpg)
 
-## Installer
+## Installer sur Windows
 
 1. Installe [Stremio 5](https://www.stremio.com/downloads) et ouvre-le une fois.
 2. Télécharge Cinoche : bouton vert **Code**, puis **Download ZIP**. Décompresse le dossier.
@@ -37,11 +37,31 @@ Ce dépôt ne contient pas le code de Stremio, qui est publié par son équipe :
 
 Pour mettre à jour, recommence avec la nouvelle version. Pour retirer Cinoche, double-clique sur `Desinstaller.cmd`.
 
+## Installer sur Linux
+
+> Version d'essai : pas encore testée sur un vrai PC Linux. Tes retours sont les bienvenus.
+
+Il faut le Stremio officiel de Flathub, version 1.3 ou plus récente :
+
+```sh
+flatpak install flathub com.stremio.Stremio
+```
+
+Télécharge et décompresse Cinoche, puis ouvre un terminal dans le dossier :
+
+```sh
+sh installer.sh
+```
+
+Quitte Stremio, puis lance **Cinoche** depuis le menu des applications. Il faudra te connecter une fois à ton compte. Rien n'est installé en dehors de ton dossier personnel, et `sudo` n'est pas nécessaire. Pour retirer Cinoche : `sh installer.sh --desinstaller`.
+
+Deux différences avec Windows : la fenêtre garde la barre et les boutons de ton bureau, et l'icône dans la barre des tâches peut rester celle de Stremio.
+
 ## Comment ça marche
 
 Cinoche lance un petit serveur sur ton PC (`127.0.0.1:11480`, inaccessible depuis l'extérieur). Il affiche l'interface officielle de Stremio et y ajoute les fichiers du dossier `modules`. Il n'y a rien à compiler, et rien d'autre à installer : tout tourne avec le Node livré avec Stremio.
 
-Une mise à jour de Stremio peut casser une fonction en attendant que Cinoche soit adapté. Version testée : 5.0.31.
+Une mise à jour de Stremio peut casser une fonction en attendant que Cinoche soit adapté. Version testée : 5.0.31 pour Windows.
 
 ## Tes données
 
