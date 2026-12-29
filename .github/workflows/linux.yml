@@ -3,7 +3,7 @@ name: Linux
 on:
   workflow_dispatch:
   push:
-    paths: ['*.sh', '*.js', 'modules/**', '.github/workflows/linux.yml']
+    paths: ['*.sh', '*.js', 'modules/**', 'tests/linux.sh', '.github/workflows/linux.yml']
 permissions:
   contents: read
 jobs:
@@ -16,12 +16,13 @@ jobs:
         run: |
           sh -n cinoche.sh && sh -n installer.sh
           shellcheck cinoche.sh installer.sh
+          bash -n tests/linux.sh
           node tests/analyse.test.js
           node tests/letterboxd.test.js
       - name: Installer Stremio
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq flatpak xvfb openbox xdotool imagemagick tesseract-ocr desktop-file-utils dbus-x11 x11-utils
+          sudo apt-get install -yq flatpak xvfb openbox xdotool imagemagick tesseract-ocr desktop-file-utils dbus-x11 x11-utils xdg-user-dirs ffmpeg
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive flathub com.stremio.Stremio
@@ -39,6 +40,7 @@ jobs:
           name: captures
           path: captures
       - name: Desinstaller
+        if: always()
         run: |
           sh installer.sh --desinstaller
           test ! -e ~/.local/share/cinoche
