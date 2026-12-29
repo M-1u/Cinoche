@@ -1,7 +1,7 @@
 // Sauvegarde : un fichier avec dossiers, design, réglages et journal. Ni compte, ni mot de passe, ni add-ons.
 (function () {
   'use strict';
-  const { el, fenetre, message, ancienNom } = window.Plus;
+  const { LINUX, el, fenetre, message, ancienNom } = window.Plus;
   const PREFIXE = 'cinoche', AVANT = 'cinoche-avant';
   const HORS = new Set(['cinoche-fiches', AVANT]); // se retrouve tout seul
   const NOMS = { 'cinoche': 'design et réglages', 'cinoche-dossiers': 'dossiers', 'cinoche-journal': 'films Letterboxd', 'cinoche-a-chercher': 'films à chercher' };
@@ -15,10 +15,17 @@
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v);
   }
 
-  function enregistrer() {
+  async function enregistrer() {
     const jour = new Date();
     const nom = `Cinoche sauvegarde ${jour.getFullYear()}-${String(jour.getMonth() + 1).padStart(2, '0')}-${String(jour.getDate()).padStart(2, '0')}.json`;
     const texte = JSON.stringify({ application: 'cinoche', version: 1, date: jour.toISOString(), donnees: donnees() }, null, 1);
+    if (LINUX) {
+      try {
+        const r = await fetch('/__plus/sauvegarde', { method: 'POST', body: texte });
+        if (!r.ok) throw new Error(r.status);
+        return accueil(`Sauvegarde enregistrée : ${await r.text()}`);
+      } catch (e) { console.error('Cinoche', e); return accueil(null, "La sauvegarde n'a pas pu être écrite dans ton dossier Téléchargements."); }
+    }
     // Pas de showSaveFilePicker : Windows y affiche un avertissement qui inquiète pour rien.
     const lien = el('a', { href: URL.createObjectURL(new Blob([texte], { type: 'application/json' })), download: nom });
     lien.click();
