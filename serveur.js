@@ -75,7 +75,7 @@ async function interfaceOfficielle(req, res, url) {
         .replace(/<title>[^<]*<\/title>/, '<title>Cinoche, basé sur Stremio</title>')
         .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" type="image/svg+xml" href="/__plus/logo.svg">')
         .replace('<body>', () => '<body>' + OUVERTURE)
-        .replace('</body>', ['analyse', 'commun', 'flux', 'film', 'lecteur', 'accueil', 'decouvrir', 'dossiers', 'letterboxd', 'import', 'infos', 'soiree', 'annee', 'sauvegarde', 'reglages', 'design', 'fenetre']
+        .replace('</body>', ['analyse', 'commun', 'flux', 'film', 'lecteur', 'accueil', 'decouvrir', 'dossiers', 'letterboxd', 'import', 'infos', 'soiree', 'annee', 'vider', 'sauvegarde', 'reglages', 'design', 'fenetre']
           .map((n) => `<script src="/__plus/${n}.js?${version}"></script>`).join('') + '</body>'));
     } else if (r.ok && cle.endsWith('/scripts/worker.js')) {
       f.corps = Buffer.concat([Buffer.from(PONT), f.corps]);

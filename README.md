@@ -18,7 +18,7 @@ Ce dépôt ne contient pas le code de Stremio, qui est publié par son équipe :
 
 - **Flux** : filtres par qualité, codec (x265, AV1…), HDR, langue, source et taille, avec des profils à un clic.
 - **Ce soir** : trois films pas encore vus, selon ton temps et le genre.
-- **Bibliothèque** : dossiers, sélection multiple et glisser-déposer.
+- **Bibliothèque** : dossiers, sélection multiple et glisser-déposer. Un bouton retire tous les films d'un coup, avec retour en arrière.
 - **Letterboxd** : importe tes films vus et ta watchlist depuis l'export de ton compte.
 - **Mon année en films** : durée, mois, genres, réalisateurs, films les mieux notés.
 - **Accueil et Découvrir** : cycles autour d'un acteur ou d'un cinéaste, catalogues sur mesure, films vus masqués.
