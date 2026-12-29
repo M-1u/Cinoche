@@ -8,6 +8,14 @@ mkdir -p captures
 verifier() { if [ "$2" = "$3" ]; then echo "OK    $1"; else echo "ECHEC $1 : $2 au lieu de $3"; rates=$((rates + 1)); fi; }
 capture() { import -window root "captures/$1.png"; echo "--- texte lu sur $1"; tesseract "captures/$1.png" - --psm 11 2>/dev/null | grep -v '^\s*$' | tee "captures/$1.txt"; echo ---; }
 attendre() { for _ in $(seq "$1"); do if curl -s "$url/__plus/ping" | grep -q cinoche; then echo oui; return; fi; sleep 1; done; echo non; }
+# Clique sur un mot affiche a l'ecran.
+cliquer() {
+  import -window root /tmp/mots.png
+  pos=$(convert /tmp/mots.png -resize 200% /tmp/mots2.png && tesseract /tmp/mots2.png - --psm 11 tsv 2>/dev/null | awk -F'\t' -v m="$1" '$12 ~ m { print int(($7 + $9 / 2) / 2), int(($8 + $10 / 2) / 2); exit }')
+  if [ -z "$pos" ]; then echo "mot introuvable : $1"; return 1; fi
+  # shellcheck disable=SC2086
+  xdotool mousemove $pos; sleep 0.5; xdotool click 1; sleep 3
+}
 openbox &
 sleep 1
 
@@ -22,11 +30,26 @@ echo "== Lancement"
 sh "$cinoche" > captures/cinoche.log 2>&1 &
 lanceur=$!
 verifier "le serveur repond" "$(attendre 30)" oui
-sleep 40
+sleep 30
+capture accueil
+xdotool mousemove 800 600; for _ in 1 2 3 4 5 6; do xdotool click 5; sleep 0.3; done; sleep 4
 capture cinoche
 verifier "l'interface de Cinoche est affichee" "$(grep -qiE 'cycle|quelqu.un' captures/cinoche.txt && echo oui || echo non)" oui
 xwininfo -root -tree | grep -i stremio
 curl -s -X POST -H "Origin: $url" "$url/__plus/fenetre/reduire"; echo
+
+echo "== Sauvegarde"
+telechargements=$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")
+mkdir -p "$telechargements"
+xdotool mousemove 42 864 click 1; sleep 3
+capture menu
+cliquer '^Sauvegarde'
+cliquer '^Enregistrer'
+sleep 3
+capture sauvegarde
+fichier=$(find "$HOME" -name 'Cinoche sauvegarde*.json' 2>/dev/null | head -n 1)
+echo "fichier : $fichier"
+verifier "la sauvegarde est enregistree" "$(grep -q '"application": "cinoche"' "$fichier" 2>/dev/null && echo oui || echo non)" oui
 
 echo "== Deuxieme lancement"
 timeout 30 sh "$cinoche"; verifier "le deuxieme lancement ramene la fenetre" $? 0
@@ -35,6 +58,21 @@ verifier "Cinoche tourne toujours" "$(attendre 2)" oui
 echo "== Quitter"
 xdotool key ctrl+q; sleep 6
 if kill -0 "$lanceur" 2>/dev/null; then verifier "tout s'arrete avec Stremio" ouvert ferme; else verifier "tout s'arrete avec Stremio" ferme ferme; fi
+echo "== Lecture d'une video"
+ffmpeg -loglevel error -f lavfi -i testsrc=size=1280x720:rate=25 -f lavfi -i sine -t 120 -c:v libx264 -pix_fmt yuv420p -c:a aac /tmp/essai.mp4
+(cd /tmp && python3 -m http.server 8099 >/dev/null 2>&1) &
+flatpak run --filesystem="$HOME/.local/share/cinoche:ro" --command=node "$app" "$HOME/.local/share/cinoche/serveur.js" > captures/lecture.log 2>&1 &
+attendre 20
+adresse=$(node -e 'console.log(encodeURIComponent(require("zlib").deflateSync(JSON.stringify({ url: "http://127.0.0.1:8099/essai.mp4", name: "Essai" })).toString("base64")))')
+flatpak run "$app" --url="$url/#/player/$adresse" >> captures/lecture.log 2>&1 &
+sleep 25
+capture video
+xdotool mousemove 800 450 click --delay 100 1; sleep 1; xdotool click 1; sleep 1; xdotool key p; sleep 3
+capture lecteur
+verifier "le panneau du lecteur montre la video" "$(grep -qE 'H264|1280' captures/lecteur.txt && echo oui || echo non)" oui
+tail -n 30 captures/lecture.log
+echo "== Images"
+for i in captures/*.png; do echo "IMAGE $(basename "$i" .png) $(convert "$i" -resize 1000x -quality 55 jpg:- | base64 -w 0)"; done
 echo "== Journal"; tail -n 60 captures/cinoche.log
 flatpak kill "$app" 2>/dev/null
 exit "$rates"
