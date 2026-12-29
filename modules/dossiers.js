@@ -375,7 +375,7 @@
       rendre();
     }
   }, true);
-  window.addEventListener('hashchange', () => { if (!surPlace()) { arreter(); selection = null; rendre(); } else relire(0); });
+  window.addEventListener('plus-page', () => { if (!surPlace()) { arreter(); selection = null; rendre(); } else relire(0); });
 
   surveiller(() => { if (compte === null) relire(); else if (surPlace()) rendre(); });
 })();

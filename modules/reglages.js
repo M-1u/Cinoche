@@ -52,7 +52,7 @@
     if (panneau && !panneau.contains(e.target) && !e.target.closest('.plus-plus')) ouvrir(false);
   });
   document.addEventListener('keydown', (e) => { if (panneau && e.key === 'Escape') { e.stopImmediatePropagation(); ouvrir(false); } }, true);
-  window.addEventListener('hashchange', () => ouvrir(false));
+  window.addEventListener('plus-page', () => ouvrir(false));
 
   surChangement(dessiner);
   surveiller(() => {

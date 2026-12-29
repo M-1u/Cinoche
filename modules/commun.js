@@ -104,7 +104,21 @@
 
   appliquerLook();
   new MutationObserver(planifier).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('hashchange', planifier);
+  // Changement de page. Stremio passe souvent par history.pushState, qui ne déclenche pas « hashchange » :
+  // on annonce nous-mêmes « plus-page » dans tous les cas.
+  let adresse = location.href;
+  const annoncerPage = () => setTimeout(() => {
+    if (location.href === adresse) return;
+    adresse = location.href;
+    window.dispatchEvent(new Event('plus-page'));
+  });
+  for (const nom of ['pushState', 'replaceState']) {
+    const origine = history[nom];
+    history[nom] = function (...args) { const r = origine.apply(this, args); annoncerPage(); return r; };
+  }
+  window.addEventListener('hashchange', annoncerPage);
+  window.addEventListener('popstate', annoncerPage);
+  window.addEventListener('plus-page', planifier);
 
   // Réglages propres à Stremio (Spotlight, zoom…) : on passe par lui, donc ils restent les mêmes que dans ses Paramètres.
   const stremio = {

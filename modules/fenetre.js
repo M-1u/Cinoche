@@ -59,6 +59,6 @@
 
   // Pas de boutons sur le lecteur : rien ne doit gêner la vidéo.
   const placer = () => { barre.hidden = location.hash.startsWith('#/player'); };
-  window.addEventListener('hashchange', placer);
+  window.addEventListener('plus-page', placer);
   placer();
 })();
