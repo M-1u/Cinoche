@@ -16,6 +16,7 @@ cliquer() {
   # shellcheck disable=SC2086
   xdotool mousemove $pos; sleep 0.5; xdotool click 1; sleep 3
 }
+xdg-user-dirs-update # comme sur un vrai bureau : dossier Telechargements connu
 openbox &
 pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink >/dev/null # la machine n'a pas de carte son
 sleep 1
